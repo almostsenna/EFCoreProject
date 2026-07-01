@@ -16,6 +16,7 @@ namespace ConsoleApp1.Models
         public virtual ICollection<HousePoint> HousePoints { get; set; } = new List<HousePoint>();
 
         public virtual Wand? Wand { get; set; }
+        public int EnrollmentYear { get; internal set; }
     }
 }
 
