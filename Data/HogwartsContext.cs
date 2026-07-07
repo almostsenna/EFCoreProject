@@ -29,12 +29,18 @@ public partial class HogwartsContext : DbContext
     public virtual DbSet<Wand> Wands { get; set; }
 
     public virtual DbSet<Wizard> Wizards { get; set; }
-
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Server=OLEZHE\\SQLEXPRESS;Database=HogwartsDB;Trusted_Connection=True;TrustServerCertificate=True;");
-
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+        // я поміняв connection string щоб створити міграцію на іншій базі)
+        protected override void OnConfiguring(
+        DbContextOptionsBuilder optionsBuilder)
+        {
+            optionsBuilder.UseSqlServer(
+                "Server=OLEZHE\\SQLEXPRESS;" +
+                "Database=HogwartsMigrationsDB;" +
+                "Trusted_Connection=True;" +
+                "TrustServerCertificate=True;");
+        } 
+    
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<AuditLog>(entity =>
         {
