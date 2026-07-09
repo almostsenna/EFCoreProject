@@ -12,20 +12,15 @@ namespace ConsoleApp1
 
             using var context = new HogwartsContext();
 
-            var hermione = context.Wizards
-                .FirstOrDefault(w => w.Name == "Герміона Грейнджер");
+            var wizardWands = context.WizardWandsView.ToList();
 
-            if (hermione != null)
+            foreach (var item in wizardWands)
             {
-                context.Wizards.Remove(hermione);
-                context.SaveChanges();
-
-                Console.WriteLine("Герміону видалено з бази даних.");
-            }
-            else
-            {
-                Console.WriteLine("Герміону в базі не знайдено.");
+                Console.WriteLine(
+                    $"Wizard: {item.WizardName}, " +
+                    $"House: {item.House}, " +
+                    $"Wand: {item.CoreMaterial}");
             }
         }
     }
-    }
+}

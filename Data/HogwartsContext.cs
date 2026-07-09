@@ -21,6 +21,7 @@ public partial class HogwartsContext : DbContext
     public virtual DbSet<HousePoint> HousePoints { get; set; }
 
     public virtual DbSet<MaraudersMapLog> MaraudersMapLogs { get; set; }
+  
 
     public virtual DbSet<Subject> Subjects { get; set; }
 
@@ -30,6 +31,7 @@ public partial class HogwartsContext : DbContext
 
     public virtual DbSet<Wizard> Wizards { get; set; }
         // я поміняв connection string щоб створити міграцію на іншій базі)
+    public virtual DbSet<WizardWandView> WizardWandsView { get; set; } // дз
         protected override void OnConfiguring(
         DbContextOptionsBuilder optionsBuilder)
         {
@@ -89,6 +91,21 @@ public partial class HogwartsContext : DbContext
             entity.Property(e => e.Teacher).HasMaxLength(100);
         });
 
+        modelBuilder.Entity<WizardWandView>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("vw_WizardWands");
+
+                entity.Property(e => e.WizardName)
+                    .HasColumnName("WizardName");
+
+                entity.Property(e => e.House)
+                    .HasColumnName("House");
+
+                entity.Property(e => e.CoreMaterial)
+                    .HasColumnName("CoreMaterial");
+            });
         modelBuilder.Entity<VGryffindorSquad>(entity =>
         {
             entity
