@@ -9,7 +9,11 @@ namespace ConsoleApp1.Models
 
         public string CoreMaterial { get; set; } = null!;
 
+        public string Wood { get; set; } = null!;
+
         public decimal Length { get; set; }
+
+        public decimal Price { get; set; }
 
         public int WizardId { get; set; }
 

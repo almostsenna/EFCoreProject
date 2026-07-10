@@ -110,6 +110,32 @@ namespace ConsoleApp1.Migrations
                     b.ToTable("MaraudersMapLogs");
                 });
 
+            modelBuilder.Entity("ConsoleApp1.Models.Spell", b =>
+                {
+                    b.Property<int>("SpellId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SpellId"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("SpellId");
+
+                    b.HasIndex("Name", "Type")
+                        .IsUnique();
+
+                    b.ToTable("Spells");
+                });
+
             modelBuilder.Entity("ConsoleApp1.Models.Subject", b =>
                 {
                     b.Property<int>("Id")
@@ -180,10 +206,21 @@ namespace ConsoleApp1.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<decimal>("Length")
-                        .HasColumnType("decimal(4, 1)");
+                        .HasColumnType("decimal(4, 1)")
+                        .HasColumnName("LengthInInches");
+
+                    b.Property<decimal>("Price")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(6, 2)")
+                        .HasDefaultValue(7m);
 
                     b.Property<int>("WizardId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Wood")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.HasKey("WandId")
                         .HasName("PK__Wands__BB49E3C82B61AE38");
@@ -209,12 +246,13 @@ namespace ConsoleApp1.Migrations
                         .HasDefaultValue("Unknown", "DF_Wizards_BloodStatus");
 
                     b.Property<int>("EnrollmentYear")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("YearEnrolled");
 
                     b.Property<string>("House")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -225,6 +263,42 @@ namespace ConsoleApp1.Migrations
                         .HasName("PK__Wizards__EB46AA855394CE64");
 
                     b.ToTable("Wizards");
+                });
+
+            modelBuilder.Entity("ConsoleApp1.Models.WizardWandView", b =>
+                {
+                    b.Property<string>("CoreMaterial")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("CoreMaterial");
+
+                    b.Property<string>("House")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("House");
+
+                    b.Property<string>("WizardName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("WizardName");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("vw_WizardWands", (string)null);
+                });
+
+            modelBuilder.Entity("WizardSpells", b =>
+                {
+                    b.Property<int>("WizardId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SpellId")
+                        .HasColumnType("int");
+
+                    b.HasKey("WizardId", "SpellId");
+
+                    b.HasIndex("SpellId");
+
+                    b.ToTable("WizardSpells", (string)null);
                 });
 
             modelBuilder.Entity("ConsoleApp1.Models.HousePoint", b =>
@@ -257,6 +331,21 @@ namespace ConsoleApp1.Migrations
                         .HasConstraintName("FK_Wands_Wizards");
 
                     b.Navigation("Wizard");
+                });
+
+            modelBuilder.Entity("WizardSpells", b =>
+                {
+                    b.HasOne("ConsoleApp1.Models.Spell", null)
+                        .WithMany()
+                        .HasForeignKey("SpellId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ConsoleApp1.Models.Wizard", null)
+                        .WithMany()
+                        .HasForeignKey("WizardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ConsoleApp1.Models.Subject", b =>

@@ -1,9 +1,17 @@
-﻿CREATE VIEW vw_WizardWands
+﻿USE HogwartsMigrationsDB;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.sp_GetWizardsByHouse
+    @House NVARCHAR(20)
 AS
-SELECT
-    w.Name AS WizardName,
-    w.House,
-    wand.CoreMaterial
-FROM Wizards AS w
-JOIN Wands AS wand
-    ON w.WizardId = wand.WizardId;
+BEGIN
+    SELECT
+        WizardId,
+        Name,
+        House,
+        BloodStatus,
+        YearEnrolled
+    FROM dbo.Wizards
+    WHERE House = @House;
+END;
+GO

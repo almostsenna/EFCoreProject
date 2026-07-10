@@ -24,24 +24,27 @@ public partial class HogwartsContext : DbContext
   
 
     public virtual DbSet<Subject> Subjects { get; set; }
+        public virtual DbSet<Spell> Spells { get; set; }
 
-    public virtual DbSet<VGryffindorSquad> VGryffindorSquads { get; set; }
+        public virtual DbSet<VGryffindorSquad> VGryffindorSquads { get; set; }
 
     public virtual DbSet<Wand> Wands { get; set; }
 
     public virtual DbSet<Wizard> Wizards { get; set; }
         // я поміняв connection string щоб створити міграцію на іншій базі)
     public virtual DbSet<WizardWandView> WizardWandsView { get; set; } // дз
-        protected override void OnConfiguring(
-        DbContextOptionsBuilder optionsBuilder)
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.UseSqlServer(
-                "Server=OLEZHE\\SQLEXPRESS;" +
-                "Database=HogwartsMigrationsDB;" +
-                "Trusted_Connection=True;" +
-                "TrustServerCertificate=True;");
-        } 
-    
+            if (!optionsBuilder.IsConfigured)
+            {
+                optionsBuilder.UseSqlServer(
+                    "Server=OLEZHE\\SQLEXPRESS;" +
+                    "Database=HogwartsMigrationsDB;" +
+                    "Trusted_Connection=True;" +
+                    "TrustServerCertificate=True;");
+            }
+        }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<AuditLog>(entity =>
@@ -91,7 +94,23 @@ public partial class HogwartsContext : DbContext
             entity.Property(e => e.Teacher).HasMaxLength(100);
         });
 
-        modelBuilder.Entity<WizardWandView>(entity =>
+            modelBuilder.Entity<Spell>(entity =>
+            {
+                entity.HasKey(e => e.SpellId);
+
+                entity.Property(e => e.Name)
+                    .IsRequired()
+                    .HasMaxLength(100);
+
+                entity.Property(e => e.Type)
+                    .IsRequired()
+                    .HasMaxLength(50);
+
+                entity.HasIndex(e => new { e.Name, e.Type })
+                    .IsUnique();
+            });
+
+            modelBuilder.Entity<WizardWandView>(entity =>
             {
                 entity.HasNoKey();
 
@@ -128,31 +147,67 @@ public partial class HogwartsContext : DbContext
 
         modelBuilder.Entity<Wand>(entity =>
         {
-            entity.HasKey(e => e.WandId).HasName("PK__Wands__BB49E3C82B61AE38");
+            entity.HasKey(e => e.WandId)
+        .HasName("PK__Wands__BB49E3C82B61AE38");
 
-            entity.HasIndex(e => e.WizardId, "UQ_Wands_WizardId").IsUnique();
+            entity.HasIndex(e => e.WizardId, "UQ_Wands_WizardId")
+                .IsUnique();
 
-            entity.Property(e => e.CoreMaterial).HasMaxLength(100);
-            entity.Property(e => e.Length).HasColumnType("decimal(4, 1)");
+            entity.Property(e => e.CoreMaterial)
+                .HasMaxLength(100);
 
-            entity.HasOne(d => d.Wizard).WithOne(p => p.Wand)
+            entity.Property(e => e.Wood)
+                .IsRequired()
+                .HasMaxLength(50);
+
+            entity.Property(e => e.Length)
+                .HasColumnName("LengthInInches")
+                .HasColumnType("decimal(4, 1)");
+
+            entity.Property(e => e.Price)
+                .HasColumnType("decimal(6, 2)")
+                .HasDefaultValue(7m);
+
+            entity.HasOne(d => d.Wizard)
+                .WithOne(p => p.Wand)
                 .HasForeignKey<Wand>(d => d.WizardId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Wands_Wizards");
         });
 
-        modelBuilder.Entity<Wizard>(entity =>
-        {
-            entity.HasKey(e => e.WizardId).HasName("PK__Wizards__EB46AA855394CE64");
+            modelBuilder.Entity<Wizard>(entity =>
+            {
+                entity.HasKey(e => e.WizardId)
+                    .HasName("PK__Wizards__EB46AA855394CE64");
 
-            entity.Property(e => e.BloodStatus)
-                .HasMaxLength(30)
-                .HasDefaultValue("Unknown", "DF_Wizards_BloodStatus");
-            entity.Property(e => e.House).HasMaxLength(50);
-            entity.Property(e => e.Name).HasMaxLength(100);
-        });
+                entity.Property(e => e.BloodStatus)
+                    .HasMaxLength(30)
+                    .HasDefaultValue("Unknown", "DF_Wizards_BloodStatus");
+            });
 
-        OnModelCreatingPartial(modelBuilder);
+
+            modelBuilder.Entity<Wizard>()
+            .HasMany(w => w.Spells)
+            .WithMany(s => s.Wizards)
+            .UsingEntity<Dictionary<string, object>>(
+                "WizardSpells",
+                right => right
+                    .HasOne<Spell>()
+                    .WithMany()
+                    .HasForeignKey("SpellId")
+                    .OnDelete(DeleteBehavior.Cascade),
+                left => left
+                    .HasOne<Wizard>()
+                    .WithMany()
+                    .HasForeignKey("WizardId")
+                    .OnDelete(DeleteBehavior.Cascade),
+                join =>
+                {
+                    join.ToTable("WizardSpells");
+
+                    join.HasKey("WizardId", "SpellId");
+                });
+            OnModelCreatingPartial(modelBuilder);
     }
 
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder);

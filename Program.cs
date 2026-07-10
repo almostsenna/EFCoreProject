@@ -1,5 +1,6 @@
 ﻿using ConsoleApp1.Data;
 using ConsoleApp1.Models;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using System.Text;
 namespace ConsoleApp1
@@ -12,14 +13,22 @@ namespace ConsoleApp1
 
             using var context = new HogwartsContext();
 
-            var wizardWands = context.WizardWandsView.ToList();
+            var houseParameter = new SqlParameter(
+                "@House",
+                "Грифіндор");
 
-            foreach (var item in wizardWands)
+            var wizards = context.Wizards
+                .FromSqlRaw(
+                    "EXEC dbo.sp_GetWizardsByHouse @House",
+                    houseParameter)
+                .ToList();
+
+            foreach (var wizard in wizards)
             {
                 Console.WriteLine(
-                    $"Wizard: {item.WizardName}, " +
-                    $"House: {item.House}, " +
-                    $"Wand: {item.CoreMaterial}");
+                    $"Wizard: {wizard.Name}, " +
+                    $"House: {wizard.House}, " +
+                    $"Year: {wizard.EnrollmentYear}");
             }
         }
     }
