@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../ValidTest/ValidTest.csproj" />
+  <Project Path="UserValidationLibrary.csproj" />
+</Solution>
